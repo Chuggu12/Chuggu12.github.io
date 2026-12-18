@@ -641,6 +641,26 @@
       }, 2600);
     }
 
+    /* ---------- every season, for any visitor ----------
+       A row of links at the end of the footer: each shows that season on this page and for the rest
+       of the visit; "Today's" goes back to the calendar. Real links, so keyboards and screen readers
+       use them as they are. */
+    var footer = document.querySelector(".site-footer");
+    if (footer && !footer.querySelector(".season-picker")) {
+      var nav = document.createElement("nav");
+      nav.className = "season-picker";
+      nav.setAttribute("aria-label", "Seasonal themes");
+      var links = [];
+      for (var pc = 0; pc < CALENDAR.length; pc++) {
+        var pid = CALENDAR[pc].theme;
+        if (!DEFS[pid]) continue;
+        links.push('<a href="?theme=' + pid + '"' + (pid === theme ? ' aria-current="true"' : "") + ">" + DEFS[pid].label + "</a>");
+      }
+      links.push('<a href="?theme=auto">Today&rsquo;s</a>');
+      nav.innerHTML = '<span class="season-picker-title">Seasons</span> ' + links.join(" ");
+      footer.appendChild(nav);
+    }
+
     /* ---------- clicks on empty page space make a small burst ---------- */
     document.addEventListener("click", function (e) {
       if (!fxOn || e.button !== 0) return;
