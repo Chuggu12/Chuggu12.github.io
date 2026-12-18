@@ -90,6 +90,127 @@
 .is-playing .th-m3 { animation: th-bob .6s ease-in-out -.4s infinite alternate; }
 @keyframes th-bob { from { transform: scaleY(.86); } to { transform: scaleY(1.1); } }
 
+/* ---------- New Year: the party popper wiggles and puffs while the music plays ---------- */
+.ny { width: 42px; height: 45px; }
+/* the cone's tip is the bottom-left corner of the popper's box, so it wiggles about the tip */
+.ny-pop { transform-box: fill-box; transform-origin: 0% 100%; }
+.is-playing .ny-pop { animation: ny-wiggle .65s ease-in-out infinite alternate; }
+.is-playing .ny-puff { animation: ny-puff 1.3s ease-out infinite; }
+.is-playing .ny-bits { animation: ny-bits 1.3s ease-out infinite; }
+@keyframes ny-wiggle { from { transform: rotate(-5deg); } to { transform: rotate(4deg); } }
+@keyframes ny-puff { 0%, 100% { transform: none; } 20% { transform: translate(1.2px, -1.5px); } }
+@keyframes ny-bits { 0%, 100% { transform: none; opacity: 1; } 25% { transform: translate(2.2px, -2.7px); opacity: .7; } }
+
+/* ---------- Kite festival: the kite sways and lifts, and its tail swings, while the music plays ---------- */
+.kt { width: 44px; height: 52px; }
+.kt-f, .kt-t { transform-box: fill-box; }
+.kt-f { transform-origin: 50% 35%; }
+.kt-t { transform-origin: 50% 0; }
+.is-playing .kt-f { animation: kt-fly 1.07s ease-in-out infinite alternate; }
+.is-playing .kt-t { animation: kt-tail .54s ease-in-out infinite alternate; }
+@keyframes kt-fly { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-3px) rotate(5deg); } }
+@keyframes kt-tail { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+
+/* ---------- Basant: the mustard sprig sways and its flower heads nod while the music plays ---------- */
+.bs { width: 44px; height: 52px; }
+.bs-s, .bs-h { transform-box: fill-box; transform-origin: 50% 100%; }
+.is-playing .bs-s { animation: bs-sway 1.58s ease-in-out infinite alternate; }
+.is-playing .bs-h1 { animation: bs-nod .79s ease-in-out infinite alternate; }
+.is-playing .bs-h2 { animation: bs-nod .79s ease-in-out -.26s infinite alternate; }
+.is-playing .bs-h3 { animation: bs-nod .79s ease-in-out -.52s infinite alternate; }
+@keyframes bs-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes bs-nod { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+/* ---------- Baisakhi: the dhol bounces to the beat and the sticks strike while the music plays ---------- */
+.dh { width: 56px; height: 42px; }
+.dh-d, .dh-s { transform-box: fill-box; }
+.dh-d { transform-origin: 50% 100%; }
+.dh-s1 { transform-origin: 100% 0; } /* each stick turns about the end held in the hand */
+.dh-s2 { transform-origin: 0 0; }
+.is-playing .dh-d { animation: dh-bounce .6s ease-out infinite; }
+.is-playing .dh-s1 { animation: dh-hit1 .6s ease-in-out infinite; }
+.is-playing .dh-s2 { animation: dh-hit2 .6s ease-in-out -.3s infinite; }
+@keyframes dh-bounce { 0%, 60%, 100% { transform: translateY(0); } 25% { transform: translateY(-2.5px); } }
+@keyframes dh-hit1 { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-18deg); } }
+@keyframes dh-hit2 { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(18deg); } }
+
+/* ---------- Summer: the butterfly beats its wings and bobs while the music plays ---------- */
+.bf { width: 48px; height: 40px; }
+.bf-b, .bf-w { transform-box: fill-box; }
+.bf-b { transform-origin: 50% 50%; }
+.bf-l { transform-origin: 100% 50%; } /* each pair of wings folds in toward the body */
+.bf-r { transform-origin: 0 50%; }
+.is-playing .bf-b { animation: bf-bob 1.25s ease-in-out infinite alternate; }
+.is-playing .bf-w { animation: bf-flap .31s ease-in-out infinite alternate; }
+@keyframes bf-flap { from { transform: scaleX(1); } to { transform: scaleX(.3); } }
+@keyframes bf-bob { from { transform: translateY(1px); } to { transform: translateY(-2px); } }
+
+/* ---------- Monsoon: the paper boat bobs gently at rest, and rocks on its wave with the raindrops
+   falling while the music plays ---------- */
+.pb { width: 48px; height: 36px; }
+.pb-float, .pb-boat, .pb-wave, .pb-drop { transform-box: fill-box; }
+.pb-boat { transform-origin: 50% 90%; }
+/* a very small idle float, slow enough to read as water rather than motion; stops with the effects */
+.pb-float { transform-origin: 50% 90%; animation: pb-idle 3.2s ease-in-out infinite alternate; }
+/* one rock each way takes two beats (80 bpm); the boat rises a little each time it passes level */
+.is-playing .pb-boat { animation: pb-rock 1.5s ease-in-out infinite alternate, pb-bob .75s ease-in-out infinite alternate; }
+.is-playing .pb-wave { animation: pb-flow 1.5s ease-in-out infinite alternate; }
+.is-playing .pb-drop { animation: pb-fall 1.5s ease-in infinite; }
+.is-playing .pb-d2 { animation-delay: -.75s; }
+@keyframes pb-idle { from { translate: 0 0; rotate: -1deg; } to { translate: 0 -.7px; rotate: 1deg; } }
+@keyframes pb-rock { from { rotate: -5deg; } to { rotate: 5deg; } }
+@keyframes pb-bob { from { translate: 0 0; } to { translate: 0 -.8px; } }
+@keyframes pb-flow { from { translate: -1.2px 0; } to { translate: 1.2px 0; } }
+@keyframes pb-fall {
+  0% { translate: 0 -3px; opacity: 0; }
+  30%, 70% { opacity: 1; }
+  100% { translate: 0 6px; opacity: 0; }
+}
+
+/* ---------- Independence Day: the balloons bob and sway while the music plays (88 bpm) ---------- */
+.bln { width: 44px; height: 52px; }
+.bln-all, .bln-b { transform-box: fill-box; }
+/* each balloon turns with its string about the knot, which is the corner of its box nearest the knot */
+.bln-1 { transform-origin: 100% 100%; }
+.bln-2 { transform-origin: 50% 100%; }
+.bln-3 { transform-origin: 0 100%; }
+.is-playing .bln-all { animation: bln-bob .682s ease-in-out infinite alternate; }
+.is-playing .bln-b { animation: bln-sway 1.364s ease-in-out infinite alternate; }
+.is-playing .bln-2 { animation-delay: -.455s; }
+.is-playing .bln-3 { animation-delay: -.909s; }
+@keyframes bln-bob { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+@keyframes bln-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+/* ---------- Onam: the pookalam turns slowly and its centre flower pulses while the music plays ----------
+   Paused rather than removed when the music stops, so it rests where it is instead of jumping back. */
+.pkl { width: 42px; height: 43px; }
+.pkl-d, .pkl-c { transform-box: fill-box; transform-origin: 50% 50%; }
+.pkl-d { animation: pkl-turn 20s linear infinite paused; }
+.pkl-c { animation: pkl-beat .625s ease-in-out infinite alternate paused; }
+.is-playing .pkl-d, .is-playing .pkl-c { animation-play-state: running; }
+@keyframes pkl-turn { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes pkl-beat { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+/* ---------- Navratri: the dandiya sticks swing apart and tap together while the music plays ---------- */
+.dn { width: 50px; height: 44px; }
+.dn-s, .dn-gl { transform-box: fill-box; }
+.dn-s { transform-origin: 50% 100%; } /* each stick turns about its lower end, the one held in the hand */
+.dn-gl { transform-origin: 50% 50%; opacity: 0; }
+.is-playing .dn-a { animation: dn-tap-a .83s ease-in-out infinite; }
+.is-playing .dn-b { animation: dn-tap-b .83s ease-in-out infinite; }
+.is-playing .dn-gl { animation: dn-flash .83s ease-out infinite; }
+@keyframes dn-tap-a { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
+@keyframes dn-tap-b { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+@keyframes dn-flash { 0% { opacity: .9; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(.4); } }
+
+/* ---------- Autumn: the leaf sways and turns on its stem while the music plays ---------- */
+.lf { width: 44px; height: 48px; }
+.lf-leaf { transform-box: fill-box; transform-origin: 50% 100%; }
+/* one swing a bar of the waltz (84 bpm); the turn narrows the leaf as it passes the middle */
+.is-playing .lf-leaf { animation: lf-sway 2.14s ease-in-out infinite alternate, lf-turn 1.07s ease-in-out infinite alternate; }
+@keyframes lf-sway { from { rotate: -8deg; } to { rotate: 8deg; } }
+@keyframes lf-turn { from { scale: 1 1; } to { scale: .82 1; } }
+
 /* ---------- Christmas look 3: tiny lights hanging under the header ---------- */
 .season-lights {
   position: absolute; left: 0; right: 0; top: 100%; height: 16px; padding: 0 1.4%;
@@ -112,7 +233,7 @@
 @keyframes lights-twinkle { from { opacity: .4; } to { opacity: 1; } }
 
 /* effects off: the flames and lights hold still too, not just the canvas (WCAG 2.2.2) */
-.season-fx-off .dy-flame, .season-fx-off .season-lights i { animation: none; }
+.season-fx-off .dy-flame, .season-fx-off .season-lights i, .season-fx-off .pb-float { animation: none; }
 
 /* ---------- room under the footer text ----------
    The dock is fixed to the bottom-left corner. On narrow screens the centred footer reaches that
@@ -136,6 +257,16 @@
   .th { width: 40px; height: 22px; }
   .season-fx { min-width: 28px; height: 28px; }
   .season-lights i:nth-child(n + 15) { display: none; }
+  .ny { width: 34px; height: 36px; }
+  .kt { width: 35px; height: 42px; }
+  .bs { width: 35px; height: 42px; }
+  .dh { width: 45px; height: 34px; }
+  .bf { width: 38px; height: 32px; }
+  .pb { width: 38px; height: 28.5px; }
+  .bln { width: 35px; height: 42px; }
+  .pkl { width: 34px; height: 35px; }
+  .dn { width: 40px; height: 35px; }
+  .lf { width: 35px; height: 38px; }
 }
 
 /* ---------- reduced motion, print, high contrast ---------- */
