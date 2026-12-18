@@ -2,9 +2,14 @@
    - CALENDAR picks the theme from the visitor's local date. Outside those dates nothing else loads.
    - Preview any theme on any page with ?theme=christmas, ?theme=diwali or ?theme=holi
      (Christmas also takes &look=1, 2 or 3); ?theme=auto ends the preview.
-   - A small dock at the bottom-left holds the mascot, which plays or pauses the music, and an
-     effects on/off button. Both choices are remembered. Music never starts by itself: browsers block
-     sound until a click, and visitors should choose it (WCAG 1.4.2).
+   - A small dock at the bottom-left holds the mascot, which plays or stops the music, and an
+     effects on/off button. Both choices are remembered. The music is on by default (the owner's
+     choice): browsers block sound until a press, so it starts on the visitor's first mouse, pen or
+     touch press (main button). Keys and keyboard clicks don't start it, so it can't talk over a
+     screen reader, and the dock comes right after the skip link, so the mascot that stops it is
+     among the first Tab stops (WCAG 1.4.2, G170). It waits for the mascot instead on an iPhone or
+     iPad (silent switch) and where the choice can't be saved. A visitor who turned the music on
+     gets it back on each page with any press.
    - Clicking empty page space adds a small burst (snow, a firework or a puff of colour).
    - With prefers-reduced-motion nothing falls, rises or bursts, and the mascot stays still. */
 (function () {
@@ -119,18 +124,18 @@
   var DEFS = {
     christmas: {
       label: "Christmas", mascot: SNOWMAN, icon: ICONS.snow,
-      music: "Jingle Bells", fx: "Snowfall", fxText: "Let it snow", fxTitle: "Turn the snow on or off",
-      hint: "Tap the snowman for jingle bells", hintFx: ""
+      music: "Jingle Bells music", fx: "Snowfall", fxText: "Let it snow", fxTitle: "Turn the snow on or off",
+      hint: "Tap the snowman for jingle bells", hintStop: "Tap the snowman to stop the music", hintFx: ""
     },
     diwali: {
       label: "Diwali", mascot: DIYAS, icon: ICONS.spark,
       music: "Diwali music", fx: "Diwali lights and sparkles", fxText: "Lights", fxTitle: "Turn the lights and sparkles on or off",
-      hint: "Tap the diyas for music", hintFx: "Click the page for a sparkle"
+      hint: "Tap the diyas for music", hintStop: "Tap the diyas to stop the music", hintFx: "Click the page for a sparkle"
     },
     holi: {
       label: "Holi", mascot: THALI, icon: ICONS.colour,
       music: "Holi music", fx: "Holi colours", fxText: "Colours", fxTitle: "Turn the colours on or off",
-      hint: "Tap the colours for music", hintFx: "Click the page to throw colour"
+      hint: "Tap the colours for music", hintStop: "Tap the colours to stop the music", hintFx: "Click the page to throw colour"
     }
   };
   var def = DEFS[theme];
@@ -160,10 +165,13 @@
     dock.setAttribute("aria-label", def.label + " effects");
     dock.innerHTML =
       '<span class="season-hint" aria-hidden="true"></span>' +
-      '<button type="button" class="season-mascot" aria-pressed="false" aria-label="' + def.music + '" title="Play or pause ' + def.music + '">' + def.mascot + "</button>" +
+      '<button type="button" class="season-mascot" aria-pressed="false" aria-label="' + def.music + '" title="Play or stop the music">' + def.mascot + "</button>" +
       '<button type="button" class="season-fx" aria-pressed="false" aria-label="' + fxName + '" title="' + def.fxTitle + '">' +
       def.icon + '<span class="season-fx-text">' + def.fxText + "</span></button>";
-    document.body.appendChild(dock);
+    /* Right after the skip link: the dock is fixed to the corner, so nothing moves on screen, but a
+       keyboard or screen-reader user reaches the music's off switch at once (WCAG 1.4.2, G170). */
+    var skip = document.querySelector(".skip-link");
+    document.body.insertBefore(dock, skip && skip.parentNode === document.body ? skip.nextSibling : document.body.firstChild);
     var mascotBtn = dock.querySelector(".season-mascot");
     var fxBtn = dock.querySelector(".season-fx");
     var hint = dock.querySelector(".season-hint");
@@ -198,29 +206,40 @@
     /* ---------- music on/off ----------
        The mascot shows "playing" only while the sound really runs, so it never dances in silence,
        and a press on it always does what the visitor sees. */
-    var check = 0, back = 0;
+    var check = 0, back = 0, pressUndo;
     var show = function (on) {
       mascotBtn.setAttribute("aria-pressed", on ? "true" : "false");
       dock.classList.toggle("is-playing", on);
+      if (dock.classList.contains("show-hint")) hint.textContent = hintText(); // "stop" while it plays
     };
     /* Match the mascot to the sound. The engine calls this whenever the sound starts or stops on its
        own (a slow device waking up, a phone call). A hidden tab is left alone: its sound was paused
        on purpose and comes back with the tab. */
     var sync = function () {
-      if (music.isPlaying()) { clearTimeout(check); wait(false); show(true); }
+      if (music.isPlaying()) {
+        clearTimeout(check);
+        pressUndo = undefined; // the press counted, so the choice it saved stays
+        wait(false); show(true);
+      }
       else if (!document.hidden) show(false);
     };
     music.onChange(sync);
-    var play = function () {
-      if (!music.start()) return; // no Web Audio in this browser
+    /* still silent: stop, so nothing starts later out of the blue, and the mascot again means "play" */
+    var giveUp = function () { if (!music.isPlaying()) music.stop(); sync(); };
+    /* asked: the visitor pressed the mascot or chose "on" before, rather than music on by default */
+    var play = function (asked) {
+      if (!music.start(asked)) return; // no Web Audio in this browser
       clearTimeout(check);
-      sync();
       /* A slow sound device (Bluetooth headphones can take a second or two) starts late, and the song
-         with it. Still silent after 5 s means the press didn't count: stop, so nothing starts later
-         out of the blue, and the mascot again means "play". */
-      check = setTimeout(function () { if (!music.isPlaying()) music.stop(); sync(); }, 5000);
+         with it. Still silent after 5 s means the press didn't count: put back the choice it saved
+         and give up. */
+      check = setTimeout(function () {
+        if (!music.isPlaying() && pressUndo !== undefined) { local.set(key("music"), pressUndo); pressUndo = undefined; }
+        giveUp();
+      }, 5000);
+      sync(); // after arming: sound that already runs (played again during the fade) clears the check
     };
-    var pause = function () { clearTimeout(check); music.stop(); show(false); };
+    var pause = function () { clearTimeout(check); pressUndo = undefined; music.stop(); show(false); };
     /* back on the tab: if the browser didn't let the sound run again, stop showing it as playing */
     document.addEventListener("visibilitychange", function () {
       clearTimeout(back);
@@ -238,9 +257,16 @@
     var resume = function (e) {
       var ua = navigator.userActivation;
       if (ua ? !ua.hasBeenActive : e.type === "keydown" && NOT_A_GESTURE.test(e.key)) return;
-      if (e.target && e.target.closest && e.target.closest(".season-mascot")) return;
-      if (local.get(key("music")) === "off") { wait(false); return; } // turned off in another tab
-      play();
+      if (e.button > 0) return; // a right or middle click (menu, new tab) is not a press on the page
+      /* the dock's buttons are choices of their own, and a video or sound clip has its own sound */
+      if (e.target && e.target.closest && e.target.closest(".season-dock, video, audio")) return;
+      var saved = local.get(key("music"));
+      if (saved === "off") { wait(false); return; } // turned off in another tab
+      /* On by default, only a mouse, pen or touch press (pointerup) starts it: keys, and the clicks a
+         keyboard or screen reader makes, must not start music over a screen reader, and a scroll ends
+         in pointercancel, not pointerup. A visitor who turned the music on gets it back with any press. */
+      if (saved !== "on" && e.type !== "pointerup") return;
+      play(saved === "on");
     };
     var wait = function (on) {
       if (on === waiting) return;
@@ -250,26 +276,58 @@
         else document.removeEventListener(GESTURES[i], resume, true);
       }
     };
-    if (local.get(key("music")) !== "off") wait(true);
+    /* Where the choice can't be remembered (storage blocked), a song the visitor stopped would start
+       again on every page, so there the music waits for the mascot. */
+    local.set("season-probe", "1");
+    var canSave = local.get("season-probe") === "1";
+    local.set("season-probe", null);
+    /* An iPhone or iPad can't tell a page whether its silent switch is on, and music an ordinary tap
+       starts has to respect it, so the snowman would dance in silence. There, music the visitor hasn't
+       chosen yet waits for the mascot, which then plays it through the switch as asked. */
+    var silentSwitch = /iP(hone|ad|od)/.test(navigator.platform) ||
+      navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1 || // an iPad asking for desktop pages
+      !!navigator.audioSession && navigator.maxTouchPoints > 1;
+    var saved = local.get(key("music"));
+    if (canSave && (saved === "on" || saved !== "off" && !silentSwitch)) wait(true);
+    /* "off" chosen in another tab or window of the site: stop here too, even while this one shows.
+       A tab still waiting for its first press reads the choice again at that press. */
+    window.addEventListener("storage", function (e) {
+      if (e.key === key("music") && e.newValue === "off") pause();
+    });
 
     mascotBtn.addEventListener("click", function () {
       var on = mascotBtn.getAttribute("aria-pressed") !== "true";
       wait(false);
+      // the choice from before this press (or the first of several refused ones), to put back if
+      // the browser refuses the sound
+      if (on && pressUndo === undefined) pressUndo = local.get(key("music"));
       local.set(key("music"), on ? "on" : "off");
-      if (on) play(); else pause();
+      if (on) play(true); else pause();
       if (fxOn) scene.burstFrom(mascotBtn);
       hideHint();
     });
     fxBtn.addEventListener("click", function () { setFx(!fxOn, true); hideHint(); });
+    /* A video or sound clip that starts playing takes over: stop the music and stop waiting for a
+       press, so it doesn't start over the clip. The saved choice stays; the mascot plays it again. */
+    document.addEventListener("play", function (e) {
+      if (!e.target || !/^(VIDEO|AUDIO)$/.test(e.target.nodeName)) return;
+      // a mascot press whose sound never came: its saved "on" goes, as after the 5 s give-up
+      if (pressUndo !== undefined && !music.isPlaying()) local.set(key("music"), pressUndo);
+      wait(false);
+      pause();
+    }, true);
 
     /* ---------- one-time hint ----------
        Written when it appears, so it offers "click the page" only when a click would do something. */
     var hintShow = 0, hintHide = 0;
+    var hintText = function () {
+      return (music.isPlaying() ? def.hintStop : def.hint) + (def.hintFx && fxOn && !reduceMotion ? ". " + def.hintFx : "");
+    };
     var hideHint = function () { clearTimeout(hintShow); clearTimeout(hintHide); dock.classList.remove("show-hint"); };
     if (session.get(key("hint")) !== "1") {
       session.set(key("hint"), "1");
       hintShow = setTimeout(function () {
-        hint.textContent = def.hint + (def.hintFx && fxOn && !reduceMotion ? ". " + def.hintFx : "");
+        hint.textContent = hintText();
         dock.classList.add("show-hint");
         hintHide = setTimeout(hideHint, 6500);
       }, 2600);
@@ -718,14 +776,18 @@
 
     document.addEventListener("visibilitychange", function () {
       if (!ctx || !playing) return;
+      // turned off in another tab or page while this one was hidden: stay off
+      if (!document.hidden && local.get(key("music")) === "off") { api.stop(); if (onChange) onChange(); return; }
       quiet(document.hidden ? ctx.suspend() : ctx.resume());
     });
 
-    return {
-      start: function () {
+    var api = {
+      start: function (asked) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return false;
-        audioType("playback");
+        /* Only music the visitor asked for plays through an iPhone's silent switch and pauses their
+           other audio. Music on by default keeps the page's default type, which respects both. */
+        if (asked) audioType("playback");
         if (!ctx) {
           ctx = new AC();
           out = ctx.createGain();
@@ -778,5 +840,6 @@
       /* the dock's callback for when the sound starts or stops running on its own */
       onChange: function (cb) { onChange = cb; }
     };
+    return api;
   })();
 })();
