@@ -40,6 +40,7 @@
 
       <div class="pj-filters" data-filters="#project-list" role="toolbar" aria-label="Filter projects">
         <button class="pj-filter is-active" type="button" data-filter="all" aria-pressed="true" aria-controls="project-list">ALL</button>
+        <button class="pj-filter" type="button" data-filter="python" aria-pressed="false" aria-controls="project-list">Python</button>
         <button class="pj-filter" type="button" data-filter="excel" aria-pressed="false" aria-controls="project-list">Excel</button>
         <button class="pj-filter" type="button" data-filter="mathematica" aria-pressed="false" aria-controls="project-list">Mathematica</button>
         <button class="pj-filter" type="button" data-filter="tableau" aria-pressed="false" aria-controls="project-list">Tableau</button>
@@ -52,6 +53,17 @@
       <p id="filter-status" class="sr-only" aria-live="polite"></p>
 
       <ul class="pj-list" id="project-list">
+        <li class="pj-item" data-cats="python" data-anim="fade-expand">
+          <div class="pj-media" data-dialog-open="pj-paper-desk">
+            <img src="assets/img/paper-desk.webp" alt="Illustration of a candlestick chart labelled Paper-trading desk, NSE (no real trades shown)" width="1232" height="511" decoding="async">
+          </div>
+          <div class="pj-card">
+            <h2 class="pj-name">Automated Paper-Trading Desk (NSE)</h2>
+            <p class="pj-tagline">A Python desk that paper-trades NSE stocks with simulated money, models Indian trading costs and tests every rule honestly. Private repository.</p>
+            <span class="pj-rule" aria-hidden="true"></span>
+            <button class="btn-green pj-more" type="button" data-dialog-open="pj-paper-desk">More Info<span class="sr-only">: Automated Paper-Trading Desk (NSE)</span></button>
+          </div>
+        </li>
         <li class="pj-item" data-cats="excel ms-suite" data-anim="fade-expand">
           <div class="pj-media" data-dialog-open="pj-fin-vba">
             <img src="assets/img/fin-vba.webp" alt="Excel VBA macro code beside an Aap Ka Bazar income statement and a ROCE chart with key insights" width="1232" height="511" fetchpriority="high" decoding="async">
@@ -259,6 +271,18 @@
     </section>
 
     <!-- ===== "More Info" dialogs ===== -->
+    <dialog class="modal pj-modal" id="pj-paper-desk" aria-labelledby="pj-paper-desk-title">
+      <button class="dialog-close" type="button" data-dialog-close aria-label="Close">&times;</button>
+      <div class="modal-card">
+        <h2 class="pj-modal-title" id="pj-paper-desk-title">Automated Paper-Trading Desk (NSE)</h2>
+        <ul class="pj-tags" aria-label="Tools"><li>Python</li><li>SQLite</li><li>GitHub Actions</li><li>Windows Task Scheduler</li></ul>
+        <div class="pj-text">
+          <p>A Python desk that paper-trades NSE stocks with &#8377;20,000 of simulated money, choosing from NSE&rsquo;s 218 F&amp;O stocks under fixed risk limits. It never places real orders.</p>
+          <p>It tested 13 intraday strategy versions with walk-forward splits, paired bootstrap, deflated Sharpe and overfitting (PBO) checks, after published brokerage charges and modelled slippage. Weekday runs are automated with Windows Task Scheduler and a GitHub Actions after-close re-run, and a local dashboard shows trades, candlestick charts, risk metrics and portfolio-optimisation results.</p>
+          <p>Key finding: over about three years of hourly data (724 sessions), every intraday version lost money after costs, so the desk stays a measuring tool. The code is kept in a private repository.</p>
+        </div>
+      </div>
+    </dialog>
     <dialog class="modal pj-modal" id="pj-fin-vba" aria-labelledby="pj-fin-vba-title">
       <button class="dialog-close" type="button" data-dialog-close aria-label="Close">&times;</button>
       <div class="modal-card">

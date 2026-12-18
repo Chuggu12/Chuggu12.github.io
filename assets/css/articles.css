@@ -226,3 +226,25 @@ html:not(.js) .art-slide[hidden] { visibility: visible; transform: none; transit
 @media (hover: none) {
   .art-zoom { opacity: .9; transform: none; }
 }
+
+/* ---------- all publications and papers ---------- */
+.art-papers { width: min(980px, 100% - 32px); margin: 88px auto 0; }
+.paper-list { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
+.paper { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; padding: 18px 20px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.paper-logo { width: 48px; height: 48px; border-radius: 10px; background: #fff; object-fit: contain; padding: 6px; }
+.paper-mono { display: grid; place-items: center; padding: 0; color: var(--navy); font: 800 13px/1 var(--f-avenir); letter-spacing: .04em; }
+.paper-status { margin: 0 0 6px; font: 700 11px/1.4 var(--f-avenir); letter-spacing: .1em; text-transform: uppercase; }
+.paper-status.is-published { color: var(--green); }
+.paper-status.is-accepted { color: var(--lime); }
+.paper-status.is-review { color: #9fb3d9; }
+.paper-status.is-talk { color: #d8c9a6; }
+.paper-title { margin: 0 0 6px; font: 700 16px/1.4 var(--f-avenir); color: #fff; }
+.paper-title a, .paper-venue a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 3px; }
+.paper-title a:hover, .paper-venue a:hover { color: var(--green); }
+.paper-venue { margin: 0 0 4px; color: #e6eaf2; font: 400 14px/1.5 var(--f-avenir); }
+.paper-authors { margin: 0; color: #b9c1d1; font: 400 13px/1.5 var(--f-avenir); }
+@media (max-width: 640px) {
+  .art-papers { margin-top: 64px; }
+  .paper { grid-template-columns: 40px 1fr; gap: 12px; padding: 14px; }
+  .paper-logo { width: 40px; height: 40px; }
+}
