@@ -1,0 +1,151 @@
+/* =========================================================
+   SEASONAL THEMES (season.js loads this file only while a theme is on)
+   A small dock at the bottom-left (mascot = music, button = effects on/off), a canvas for snow,
+   sparkles or colour that never takes a click, and, for one Christmas look, tiny lights under the header.
+   ========================================================= */
+
+.season-canvas { position: fixed; inset: 0; z-index: 98; width: 100%; height: 100%; pointer-events: none; }
+
+/* below the header (100), so the phone menu still covers it; the right side belongs to "back to top" */
+.season-dock {
+  position: fixed; z-index: 99; left: 16px; bottom: 14px;
+  display: flex; align-items: flex-end; gap: 6px;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .5s ease, transform .6s var(--ease-wix);
+}
+.season-dock.is-in { opacity: 1; transform: none; }
+
+.season-mascot {
+  display: block; margin: 0; padding: 2px; border: 0; border-radius: 12px; background: none; cursor: pointer;
+  line-height: 0; -webkit-tap-highlight-color: transparent; transition: transform .3s var(--ease-wix);
+}
+.season-mascot:hover { transform: translateY(-3px); }
+.season-mascot svg { display: block; overflow: visible; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .3)); }
+.sn { width: 40px; height: 52px; }
+.dys { width: 60px; height: 29px; }
+.th { width: 50px; height: 28px; }
+
+.season-fx {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 30px; height: 30px; margin-bottom: 4px; padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, .3); border-radius: 15px; cursor: pointer;
+  background: rgba(9, 19, 48, .74); color: #fff; font: 600 12px/1 var(--f-avenir); letter-spacing: .02em;
+  transition: border-color .25s ease, background-color .25s ease;
+}
+.season-fx svg { width: 15px; height: 15px; flex: none; }
+.season-fx:hover { border-color: var(--green); }
+.season-fx[aria-pressed="true"] { background: rgba(9, 19, 48, .9); border-color: rgba(255, 255, 255, .55); }
+/* off: a slash across the icon. Not dimming, which would drop the icon, label and focus ring
+   below AA contrast over light parts of the page. */
+.season-fx[aria-pressed="false"]::after {
+  content: ""; position: absolute; left: 6px; top: 50%; width: 17px; height: 2px; margin-top: -1px;
+  border-radius: 1px; background: #fff; box-shadow: 0 0 0 1px rgba(9, 19, 48, .9); transform: rotate(-45deg);
+  pointer-events: none;
+}
+.season-fx-text { display: none; white-space: nowrap; }
+.has-fx-text .season-fx-text { display: inline; } /* Christmas look 2 starts off, so name the switch */
+/* the display rules above beat the browser's own [hidden] rule, so restate it */
+.season-dock [hidden], .season-canvas[hidden] { display: none; }
+
+.season-mascot:focus-visible, .season-fx:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+/* one-time hint above the dock */
+.season-hint {
+  position: absolute; left: 0; bottom: calc(100% + 10px); width: max-content; max-width: min(240px, calc(100vw - 32px));
+  padding: 8px 12px; border-radius: 10px; background: #fff; color: var(--navy);
+  font: 600 12.5px/1.35 var(--f-avenir); box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+  opacity: 0; transform: translateY(6px); pointer-events: none;
+  transition: opacity .35s ease, transform .45s var(--ease-wix);
+}
+.season-hint::after { content: ""; position: absolute; left: 18px; top: 100%; border: 6px solid transparent; border-top-color: #fff; }
+.season-dock.show-hint .season-hint { opacity: 1; transform: none; }
+
+/* ---------- Christmas: the snowman sways and waves while the music plays ---------- */
+.sn-arm { transform-box: fill-box; }
+.sn-arm-l { transform-origin: 100% 100%; }
+.sn-arm-r { transform-origin: 0% 100%; }
+.is-playing .sn { transform-origin: 50% 100%; animation: sn-sway 1.02s ease-in-out infinite alternate; }
+.is-playing .sn-arm-r { animation: sn-wave .51s ease-in-out infinite alternate; }
+@keyframes sn-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes sn-wave { from { transform: rotate(0); } to { transform: rotate(-26deg); } }
+
+/* ---------- Diwali: flames flicker, and grow and glow while the music plays ---------- */
+.dy-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: dy-flick 1.3s ease-in-out infinite alternate; transition: scale .6s ease; }
+.dy-2 .dy-flame { animation-duration: 1.05s; animation-delay: -.4s; }
+.dy-3 .dy-flame { animation-duration: 1.45s; animation-delay: -.8s; }
+.dy-glow { opacity: .5; transition: opacity .6s ease; }
+.is-playing .dy-glow { opacity: 1; }
+.is-playing .dy-flame { scale: 1.25; }
+@keyframes dy-flick {
+  0% { transform: scaleY(.92) skewX(-3deg); }
+  50% { transform: scaleY(1.06) skewX(2deg); }
+  100% { transform: scaleY(.97) skewX(-1deg); }
+}
+
+/* ---------- Holi: the colour mounds bounce to the beat ---------- */
+.th-m { transform-box: fill-box; transform-origin: 50% 100%; }
+.is-playing .th-m1 { animation: th-bob .6s ease-in-out infinite alternate; }
+.is-playing .th-m2 { animation: th-bob .6s ease-in-out -.2s infinite alternate; }
+.is-playing .th-m3 { animation: th-bob .6s ease-in-out -.4s infinite alternate; }
+@keyframes th-bob { from { transform: scaleY(.86); } to { transform: scaleY(1.1); } }
+
+/* ---------- Christmas look 3: tiny lights hanging under the header ---------- */
+.season-lights {
+  position: absolute; left: 0; right: 0; top: 100%; height: 16px; padding: 0 1.4%;
+  display: flex; justify-content: space-between; pointer-events: none;
+  background: linear-gradient(rgba(10, 18, 34, .5), rgba(10, 18, 34, .5)) 0 1px / 100% 1px no-repeat;
+  transition: opacity .3s ease;
+}
+/* the header slides up out of view on scroll; without this the lights would stay on the page */
+.header-hidden .season-lights { opacity: 0; }
+.season-lights i {
+  position: relative; width: 6px; height: 9px; margin-top: 4px; border-radius: 50% 50% 45% 45%;
+  background: var(--c); box-shadow: 0 0 7px 1px var(--c);
+  animation: lights-twinkle 1.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.37s);
+}
+.season-lights i::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 3px; height: 3px; border-radius: 1px; background: #3b4252; }
+.season-lights i:nth-child(4n + 1) { --c: #ff5252; }
+.season-lights i:nth-child(4n + 2) { --c: #2bd96b; }
+.season-lights i:nth-child(4n + 3) { --c: #ffd34d; }
+.season-lights i:nth-child(4n + 4) { --c: #4fa8ff; }
+@keyframes lights-twinkle { from { opacity: .4; } to { opacity: 1; } }
+
+/* effects off: the flames and lights hold still too, not just the canvas (WCAG 2.2.2) */
+.season-fx-off .dy-flame, .season-fx-off .season-lights i { animation: none; }
+
+/* ---------- room under the footer text ----------
+   The dock is fixed to the bottom-left corner. On narrow screens the centred footer reaches that
+   corner, so the end of the page gets enough space below its text for the dock (and the to-top
+   button) to sit clear of it. This file only loads while a theme is on. */
+@media (max-width: 760px) {
+  .site-footer { padding-bottom: 66px; }
+}
+/* Christmas look 2 shows the name of its snow switch, so its dock reaches about 170 px in. At 761 px
+   the centred footer line (about 400 px) clears it by only 6 to 14 px, depending on the scrollbar,
+   and not at all with larger text, so this look keeps the room up to 900 px. */
+@media (max-width: 900px) {
+  .season-christmas.season-look-2 .site-footer { padding-bottom: 66px; }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  .season-dock { left: 10px; bottom: 10px; }
+  .sn { width: 32px; height: 42px; }
+  .dys { width: 48px; height: 23px; }
+  .th { width: 40px; height: 22px; }
+  .season-fx { min-width: 28px; height: 28px; }
+  .season-lights i:nth-child(n + 15) { display: none; }
+}
+
+/* ---------- reduced motion, print, high contrast ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .season-dock, .season-hint, .season-mascot { transition: none; }
+  .season-dock *, .season-lights i { animation: none !important; }
+}
+@media print { .season-canvas, .season-dock, .season-lights { display: none !important; } }
+@media (forced-colors: active) {
+  .season-canvas, .season-lights { display: none; }
+  /* high-contrast mode replaces backgrounds, which would erase the slash */
+  .season-fx[aria-pressed="false"]::after { forced-color-adjust: none; background: ButtonText; box-shadow: none; }
+}
