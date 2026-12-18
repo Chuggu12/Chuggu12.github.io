@@ -196,9 +196,9 @@
 .dn-s, .dn-gl { transform-box: fill-box; }
 .dn-s { transform-origin: 50% 100%; } /* each stick turns about its lower end, the one held in the hand */
 .dn-gl { transform-origin: 50% 50%; opacity: 0; }
-.is-playing .dn-a { animation: dn-tap-a .83s ease-in-out infinite; }
-.is-playing .dn-b { animation: dn-tap-b .83s ease-in-out infinite; }
-.is-playing .dn-gl { animation: dn-flash .83s ease-out infinite; }
+.is-playing .dn-a { animation: dn-tap-a .556s ease-in-out infinite; } /* one tap per beat at 108 bpm */
+.is-playing .dn-b { animation: dn-tap-b .556s ease-in-out infinite; }
+.is-playing .dn-gl { animation: dn-flash .556s ease-out infinite; }
 @keyframes dn-tap-a { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
 @keyframes dn-tap-b { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
 @keyframes dn-flash { 0% { opacity: .9; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(.4); } }

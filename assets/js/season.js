@@ -1880,10 +1880,122 @@
         };
       },
       /* Navratri: tiny mirror-work diamonds, mostly near the sides, turning slowly so that now and then
-         one catches the light (or the pointer); a few soft garba-coloured dots drift and twinkle. */
+         one catches the light (or the pointer); a few soft garba-coloured dots drift and twinkle. Along the
+         very bottom right (clear of the dock at the bottom left), three pairs play dandiya in time with the
+         song: they step in to strike each other's sticks on one beat and strike their own on the next, and
+         every eight beats each pair circles round to swap places, one pair after another. */
       navratri: function () {
         var mirrors = [], dots = [];
         var cols = ["#ff4d5e", "#ff9a2e", "#2fd27a", "#ff6fb5", "#ffd84a"];
+        var BPS = 108 / 60; // the song's beats per second, so the sticks meet on its beats
+        var CREAM = "#f6ecd6", HAIR = "#1a1412";
+        /* each pair: a woman in chaniya choli with an odhni, a man in kediyu, chorno and safa (turban) */
+        var PAIRS = [
+          { w: { skirt: "#e8394f", hem: "#ffd23f", choli: "#22b46a", odhni: "#ff9a2e", skin: "#c68a5c", stick: "#ffd23f" },
+            m: { top: "#ff9a2e", trim: "#e8394f", safa: "#e8394f", skin: "#b7794c", stick: "#ffd23f" } },
+          { w: { skirt: "#ff5fa8", hem: "#2fd27a", choli: "#ffd23f", odhni: "#e8394f", skin: "#b7794c", stick: "#2fd27a" },
+            m: { top: "#ffd84a", trim: "#22b46a", safa: "#ff5fa8", skin: "#a86c42", stick: "#2fd27a" } },
+          { w: { skirt: "#22b46a", hem: "#ff5fa8", choli: "#e8394f", odhni: "#ffd84a", skin: "#a86c42", stick: "#ff9a2e" },
+            m: { top: "#e8394f", trim: "#ffd23f", safa: "#ffd23f", skin: "#c68a5c", stick: "#ff9a2e" } }
+        ];
+        /* hands and stick tips [front hand, front tip, back hand, back tip] for a figure facing right, feet
+           at 0: reaching in to strike the partner's stick (the other one raised behind), or the own two
+           sticks crossed in front of the chest; in between, the poses blend */
+        var REACH = [5.6, -30, 10.4, -37.2, -4.6, -31.5, -5.8, -40];
+        var OWN = [5, -25, 8, -33, 3.2, -26, 10, -30.5];
+        var p8 = [0, 0, 0, 0, 0, 0, 0, 0];
+        /* arms and sticks for one figure; X and Y map its own units to the page (about 1 px each) */
+        var limbs = function (X, Y, d, u, skin, stick) {
+          g.strokeStyle = skin; g.lineWidth = 1.5 * u;
+          g.beginPath(); g.moveTo(X(2.3), Y(-27.6 + d)); g.lineTo(X(p8[0]), Y(p8[1]));
+          g.moveTo(X(-2.3), Y(-27.6 + d)); g.lineTo(X(p8[4]), Y(p8[5])); g.stroke();
+          g.strokeStyle = stick; g.lineWidth = 1.3 * u;
+          g.beginPath(); g.moveTo(X(p8[0]), Y(p8[1])); g.lineTo(X(p8[2]), Y(p8[3]));
+          g.moveTo(X(p8[4]), Y(p8[5])); g.lineTo(X(p8[6]), Y(p8[7])); g.stroke();
+        };
+        /* the woman, about 37 px tall at u = 1 (sticks raised, 40): simple rounded shapes, no face; s is the
+           signed width scale (facing and turning), d the knee dip, sw the skirt's swing, fl its flare */
+        var woman = function (o, bx, by, s, u, d, sw, fl, gl) {
+          var X = function (x) { return bx + x * s; }, Y = function (y) { return by + y * u; };
+          g.fillStyle = o.skirt;
+          g.beginPath(); g.moveTo(X(-3.4), Y(-19 + d)); g.lineTo(X(3.4), Y(-19 + d)); g.lineTo(X(8.5 + fl + sw), Y(-0.6));
+          g.quadraticCurveTo(X(sw), Y(1.4), X(-8.5 - fl + sw), Y(-0.6)); g.fill();
+          g.strokeStyle = o.hem; g.lineWidth = 1.6 * u;
+          g.beginPath(); g.moveTo(X(-8 - fl + sw), Y(-1.4)); g.quadraticCurveTo(X(sw), Y(0.5), X(8 + fl + sw), Y(-1.4)); g.stroke();
+          g.fillStyle = gl; // mirror work on the chaniya
+          g.fillRect(X(-3 + sw * 0.4), Y(-9), 1.3 * u, 1.3 * u); g.fillRect(X(3 + sw * 0.6), Y(-5.5), 1.3 * u, 1.3 * u);
+          g.fillStyle = o.choli; g.fillRect(X(-3.2), Y(-29 + d), 6.4 * s, 10 * u);
+          // the odhni across the chest from the front shoulder, its end flying out behind
+          g.strokeStyle = o.odhni; g.lineWidth = 2 * u;
+          g.beginPath(); g.moveTo(X(2.6), Y(-28.6 + d)); g.quadraticCurveTo(X(-2), Y(-24 + d), X(-6.5 - fl * 0.6), Y(-18.5 + d)); g.stroke();
+          limbs(X, Y, d, u, o.skin, o.stick);
+          // hair with a bun at the back, then the head a little forward so the hair shows above and behind
+          g.fillStyle = HAIR;
+          g.beginPath(); g.arc(X(0), Y(-32.9 + d), 3.3 * u, 0, 6.2832); g.moveTo(X(-3.2) + 1.8 * u, Y(-32 + d));
+          g.arc(X(-3.2), Y(-32 + d), 1.8 * u, 0, 6.2832); g.fill();
+          g.fillStyle = o.skin;
+          g.beginPath(); g.arc(X(0.5), Y(-32.1 + d), 3 * u, 0, 6.2832); g.fill();
+        };
+        /* the man, about 38 px tall at u = 1: chorno legs stepping, a kediyu flaring at the hips */
+        var man = function (o, bx, by, s, u, d, st, fl, gl) {
+          var X = function (x) { return bx + x * s; }, Y = function (y) { return by + y * u; };
+          g.strokeStyle = CREAM; g.lineWidth = 2.3 * u;
+          g.beginPath(); g.moveTo(X(-1.3), Y(-14 + d)); g.lineTo(X(-2.6 - st), Y(-0.8));
+          g.moveTo(X(1.3), Y(-14 + d)); g.lineTo(X(2.6 + st), Y(-0.8)); g.stroke();
+          g.fillStyle = o.top;
+          g.beginPath(); g.moveTo(X(-3.3), Y(-28.5 + d)); g.lineTo(X(3.3), Y(-28.5 + d)); g.lineTo(X(6.2 + fl), Y(-12.5 + d));
+          g.quadraticCurveTo(X(0), Y(-10.6 + d), X(-6.2 - fl), Y(-12.5 + d)); g.fill();
+          g.fillStyle = o.trim; g.fillRect(X(-3.6), Y(-21.4 + d), 7.2 * s, 1.6 * u);
+          g.fillStyle = gl; // mirror work on the kediyu
+          g.fillRect(X(-2.2), Y(-25.5 + d), 1.2 * u, 1.2 * u); g.fillRect(X(2.8), Y(-16 + d), 1.2 * u, 1.2 * u);
+          limbs(X, Y, d, u, o.skin, o.stick);
+          g.fillStyle = o.skin;
+          g.beginPath(); g.arc(X(0.4), Y(-31.6 + d), 3 * u, 0, 6.2832); g.fill();
+          // the safa, with its short tail at the back
+          g.fillStyle = o.safa;
+          g.beginPath(); g.ellipse(X(0), Y(-34.6 + d), 3.9 * Math.abs(s), 2.5 * u, 0, 0, 6.2832);
+          g.moveTo(X(-2.6), Y(-35.4 + d)); g.lineTo(X(-6.4), Y(-32 + d)); g.lineTo(X(-3.4), Y(-32.6 + d)); g.fill();
+        };
+        var dandiya = function () {
+          var u = W < 640 ? 0.92 : 1.08, by = H - 5, beat = t * BPS;
+          var cb = Math.cos(beat * 3.1416), w = 0.5 + 0.5 * cb; // 1 on even beats (strike the partner), 0 on odd (own sticks)
+          var d = 1.1 * (0.5 + 0.5 * Math.cos(beat * 6.2832)); // knees dip into every strike
+          var R = u * (9.05 - 1.45 * cb); // half the distance between partners: close for the partner strike
+          var sw = 1.5 * Math.sin(beat * 3.1416), fb = beat % 2, flash = fb < 0.35 ? 1 - fb / 0.35 : 0;
+          for (var i = 0; i < 8; i++) p8[i] = OWN[i] + (REACH[i] - OWN[i]) * w + (i % 2 ? d : 0);
+          g.globalAlpha = 0.92;
+          g.lineCap = "round";
+          var marks = [];
+          for (var n = 0; n < PAIRS.length; n++) {
+            // every eight beats the pair circles half round over two beats, one pair after the other
+            var c = beat - 2 * n, whole = Math.floor(c / 8), at = c - whole * 8, k = at < 6 ? 0 : (at - 6) / 2;
+            var phi = 3.1416 * (whole + k * k * (3 - 2 * k)), cp = Math.cos(phi), sp = Math.sin(phi);
+            var m = n % 2 ? -1 : 1, cx = W - u * (40 + n * 60);
+            var xw = cx - m * R * cp, xm = cx + m * R * cp, yw = by - 2.2 * u * m * sp, ym = by + 2.2 * u * m * sp;
+            var face = m * cp < 0 ? -1 : 1, turn = u * (0.6 + 0.4 * Math.abs(cp)), fl = 2.5 * Math.abs(sp);
+            var gl = rgba("#ffffff", 0.5 + 0.4 * Math.sin(t * 4 + n * 2.1));
+            var o = PAIRS[n];
+            // the one further back is drawn first
+            if (yw <= ym) {
+              woman(o.w, xw, yw, face * turn, u, d, sw, fl, gl); man(o.m, xm, ym, -face * turn, u, d, sw * 0.8, fl * 0.4, gl);
+            } else {
+              man(o.m, xm, ym, -face * turn, u, d, sw * 0.8, fl * 0.4, gl); woman(o.w, xw, yw, face * turn, u, d, sw, fl, gl);
+            }
+            if (flash > 0 && Math.abs(cp) > 0.9) marks.push(cx, by + u * (-33.8 + d));
+          }
+          // a small glint where the sticks meet
+          if (marks.length) {
+            var L = 3.6 * u;
+            g.strokeStyle = rgba("#fffbe8", flash * 0.9); g.lineWidth = u;
+            g.beginPath();
+            for (var j = 0; j < marks.length; j += 2) {
+              g.moveTo(marks[j] - L, marks[j + 1]); g.lineTo(marks[j] + L, marks[j + 1]);
+              g.moveTo(marks[j], marks[j + 1] - L); g.lineTo(marks[j], marks[j + 1] + L);
+            }
+            g.stroke();
+          }
+          g.globalAlpha = 1;
+        };
         var mkMirror = function () {
           var x = Math.random() < 0.7 ? (Math.random() < 0.5 ? rand(0, W * 0.2) : rand(W * 0.8, W)) : rand(0, W);
           return { x: x, y: rand(0, H), vx: rand(-3, 3), vy: rand(-4, 4), s: rand(2, 3.4), fr: rand(0.35, 0.7),
@@ -1899,10 +2011,11 @@
         };
         return {
           resize: function () {
-            var n = Math.round(Math.min(14, Math.max(6, W * H / 90000)));
+            // fewer glints and dots than before, to leave room in the frame budget for the dancers
+            var n = Math.round(Math.min(9, Math.max(5, W * H / 130000)));
             while (mirrors.length < n) mirrors.push(mkMirror());
             mirrors.length = n;
-            var m = Math.round(Math.min(16, Math.max(6, W * H / 80000)));
+            var m = Math.round(Math.min(10, Math.max(5, W * H / 110000)));
             while (dots.length < m) dots.push(mkDot(dots.length));
             dots.length = m;
           },
@@ -1942,6 +2055,7 @@
                 g.beginPath(); g.moveTo(p.x - L, p.y); g.lineTo(p.x + L, p.y); g.moveTo(p.x, p.y - L); g.lineTo(p.x, p.y + L); g.stroke();
               }
             }
+            dandiya();
           }
         };
       },
@@ -2187,6 +2301,10 @@
       },
       /* Navratri: a hand clap (three quick noise bursts close together, as palms never meet all at once) */
       taali: function (t, f, d, v) { hiss(t, v * 0.6, 0.02, 1500, 1.2); hiss(t + 0.011, v * 0.7, 0.02, 1400, 1.2); hiss(t + 0.022, v, 0.11, 1300, 1.1); },
+      /* the dry, bright click of two dandiya sticks: a short band of noise and a quick high wooden ping */
+      dnclick: function (t, f, d, v) { hiss(t, v, 0.03, 3300, 2.2); tone(t, 1850, v * 0.5, 0.001, 0.045, [[1, 1], [2.3, 0.3]]); },
+      /* a reedy, shehnai-like lead: the flute with a few soft upper partials, their brightness closing */
+      dnreed: function (t, f, d, v) { flute(t, f, d, v * 0.7); tone(t, f, v * 0.35, 0.025, Math.max(0.25, d * 0.85), [[2, 0.5], [3, 0.35], [5, 0.1]], "sine", [3000, 1400]); },
       /* a soft felt-hammer key for the waltz chords */
       feltkey: function (t, f, d, v) { tone(t, f, v, 0.012, Math.max(1.3, d * 1.4), [[1, 1], [2, 0.16], [3, 0.05]]); }
     };
@@ -2507,35 +2625,51 @@
         }
         return { bpm: 96, beats: 32, events: ev };
       },
-      /* Navratri: a lilting flute tune in D dorian (D E F G A B C, a Kafi-like colour), written for this
-         site. Each beat is a group of three pulses, so a bar of two beats is the 3+3 six-pulse cycle:
-         dholak on the pulses, a clap on the third and sixth, plucked chord tones and a soft bass. */
+      /* Navratri: an energetic dandiya tune written for this site, in D with a flat seventh now and then
+         (D E F# G A B C, a Khamaj-like colour). At 108 beats a minute each beat is a group of three
+         pulses, so a bar of two beats is the lilting 3+3 six-pulse cycle. A reedy lead in four phrases
+         (the hook, its answer, a higher turn and a close), stick clicks on every beat, a dhol groove with a
+         roll every eight bars (a half-bar one, then a full bar before the loop), a bass and light plucks. */
       navratri: function () {
         var P = 1 / 3;
-        var mel = [["A4", 2], ["D5", 1], ["C5", 2], ["A4", 1], ["G4", 2], ["A4", 1], ["F4", 3],
-          ["G4", 2], ["A4", 1], ["C5", 2], ["D5", 1], ["C5", 2], ["B4", 1], ["A4", 3],
-          ["A4", 2], ["D5", 1], ["C5", 2], ["A4", 1], ["G4", 2], ["A4", 1], ["C5", 1], ["D5", 1], ["E5", 1],
-          ["F5", 2], ["E5", 1], ["D5", 2], ["C5", 1], ["D5", 5], [0, 1],
-          ["F5", 2], ["G5", 1], ["F5", 2], ["E5", 1], ["D5", 2], ["E5", 1], ["C5", 3],
-          ["D5", 2], ["C5", 1], ["A4", 2], ["G4", 1], ["A4", 3], ["G4", 1], ["A4", 2],
-          ["D5", 2], ["D5", 1], ["C5", 2], ["A4", 1], ["C5", 2], ["D5", 1], ["E5", 3],
-          ["F5", 1], ["E5", 1], ["D5", 1], ["C5", 2], ["E5", 1], ["D5", 4], [0, 2]];
+        var mel = [
+          ["A4", 2], ["D5", 1], ["F#5", 2], ["E5", 1], ["D5", 2], ["E5", 1], ["F#5", 3],
+          ["G5", 2], ["F#5", 1], ["E5", 2], ["D5", 1], ["E5", 3], ["A4", 2], [0, 1],
+          ["A4", 2], ["D5", 1], ["F#5", 2], ["E5", 1], ["D5", 2], ["E5", 1], ["F#5", 1], ["G5", 1], ["A5", 1],
+          ["B5", 2], ["A5", 1], ["G5", 2], ["E5", 1], ["D5", 4], [0, 2],
+          ["A5", 2], ["A5", 1], ["B5", 2], ["A5", 1], ["G5", 2], ["A5", 1], ["F#5", 3],
+          ["G5", 2], ["G5", 1], ["A5", 2], ["G5", 1], ["F#5", 2], ["G5", 1], ["E5", 3],
+          ["F#5", 1], ["G5", 1], ["A5", 1], ["C6", 2], ["B5", 1], ["A5", 2], ["G5", 1], ["F#5", 2], ["E5", 1],
+          ["D5", 2], ["E5", 1], ["F#5", 2], ["E5", 1], ["D5", 3], [0, 3]];
         for (var k = 0; k < mel.length; k++) mel[k] = [mel[k][0], mel[k][1] * P];
-        var ev = line("flute", 0.15, mel);
-        var roots = ["D3", "F2", "C3", "A2", "D3", "C3", "G2", "D3", "F2", "C3", "G2", "A2", "D3", "C3", "G2", "D3"];
-        var CHORD = { D3: ["F4", "A4"], F2: ["A4", "C5"], C3: ["E4", "G4"], A2: ["C4", "E4"], G2: ["B3", "D4"] };
-        /* the dholak over six pulses (dha na ge | dha na na), with a small lead-in at the end of each half */
-        var groove = [["dha", 0, 0.24], ["na", 1, 0.06], ["ge", 2, 0.12], ["dha", 3, 0.17], ["na", 4, 0.08], ["na", 5, 0.05]];
-        var fill = [["dha", 0, 0.24], ["na", 1, 0.06], ["ge", 2, 0.12], ["ge", 3, 0.14], ["ge", 4, 0.1], ["dha", 5, 0.2]];
+        var ev = line("dnreed", 0.14, mel);
+        var roots = ["D3", "D3", "G2", "A2", "D3", "D3", "G2", "D3", "D3", "D3", "C3", "A2", "D3", "A2", "G2", "D3"];
+        var CHORD = { D3: ["F#4", "A4"], G2: ["B3", "D4"], A2: ["C#4", "E4"], C3: ["E4", "G4"] };
+        /* the dhol over six pulses: DHA na ge | dha na ge, and a light lead-in between the sixth and the next one */
+        var groove = [["dha", 0, 0.24], ["na", 1, 0.07], ["ge", 2, 0.13], ["dha", 3, 0.18], ["na", 4, 0.07], ["ge", 5, 0.1], ["na", 5.5, 0.05]];
+        /* a roll: strokes on every half pulse from pulse `from` to the end of the bar, growing louder */
+        var roll = function (b0, from, v0, v1) {
+          var n = (6 - from) * 2;
+          for (var j = 0; j < n; j++) {
+            var v = v0 + (v1 - v0) * j / (n - 1);
+            ev.push([b0 + (from + j / 2) * P, j % 4 === 0 ? "dha" : j % 2 ? "na" : "ge", 0, 0, j % 4 === 0 ? v + 0.03 : v]);
+          }
+        };
         for (var bar = 0; bar < 16; bar++) {
           var b0 = bar * 2, f = freq(roots[bar]), ch = CHORD[roots[bar]];
-          ev.push([b0, "bass", f, 1, 0.09], [b0 + 1, "bass", f * 1.5, 0.9, 0.055]);
-          ev.push([b0 + P, "pluck", freq(ch[0]), P, 0.045], [b0 + 4 * P, "pluck", freq(ch[1]), P, 0.04]);
-          var pat = bar % 8 === 7 ? fill : groove;
-          for (var i = 0; i < pat.length; i++) ev.push([b0 + pat[i][1] * P, pat[i][0], 0, 0, pat[i][2]]);
-          ev.push([b0 + 2 * P, "taali", 0, 0, 0.06], [b0 + 5 * P, "taali", 0, 0, 0.1]);
+          ev.push([b0, "bass", f, 1, 0.1], [b0 + 1, "bass", f * 1.5, 0.6, 0.06], [b0 + 5 * P, "bass", f, P, 0.045]);
+          ev.push([b0 + P, "pluck", freq(ch[0]), P, 0.035], [b0 + 2 * P, "pluck", freq(ch[1]), P, 0.03],
+            [b0 + 4 * P, "pluck", freq(ch[0]), P, 0.035], [b0 + 5 * P, "pluck", freq(ch[1]), P, 0.03]);
+          // the sticks on both beats of every bar; in the second half an extra click lifts the sixth pulse
+          ev.push([b0, "dnclick", 0, 0, 0.11], [b0 + 1, "dnclick", 0, 0, 0.09]);
+          if (bar >= 8) ev.push([b0 + 5 * P, "dnclick", 0, 0, 0.08]);
+          else if (bar % 2) ev.push([b0 + 5 * P, "taali", 0, 0, 0.06]);
+          var end = bar === 7 ? 3 : bar === 15 ? 1 : 6;
+          for (var i = 0; i < groove.length; i++) if (groove[i][1] < end) ev.push([b0 + groove[i][1] * P, groove[i][0], 0, 0, groove[i][2]]);
+          if (bar === 7) roll(b0, 3, 0.06, 0.18);
+          if (bar === 15) roll(b0, 1, 0.05, 0.21);
         }
-        return { bpm: 72, beats: 32, events: ev };
+        return { bpm: 108, beats: 32, events: ev };
       },
       autumn: function () {
         /* A slow waltz in G major (3/4, 16 bars), written for this site: a plucked tune over a soft bass
